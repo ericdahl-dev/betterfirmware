@@ -1,0 +1,18 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Node (for when the site gets a build step)
+node_modules/
+dist/
+.cache/
+
+# Do not commit downloaded vendor firmware / tool binaries
+firmware-dumps/
+*.update
+*.zip
+*.exe
+*.app/
