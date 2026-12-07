@@ -115,6 +115,28 @@ decodes to 9 bytes ending in `0x80`.
 > Finishing the flasher needs either one more RE pass on the write path plus a
 > real MIDI capture to confirm the wire bytes, or a device to test against.
 
+## `analyze.py` + `ghidra_load.py` — device-code reverse engineering
+
+Bootstrap static analysis of the on-device firmware (ARMv7-M Cortex-M7, i.MX RT,
+little-endian Thumb-2). Findings write-up:
+[`../../research/devices/apc64-firmware-internals.md`](../../research/devices/apc64-firmware-internals.md).
+
+```
+python3 analyze.py UpdateImage.rbin --strings     # region map, vector table, strings
+```
+
+`analyze.py` unpacks the `.rbin` and, per region, guesses the Cortex-M vector
+table, disassembles the reset handler (needs `capstone`), and lists notable
+strings. The app vector table lives at the start of the `0x60095000` region and
+points into the `0x6009e4a0` code region; `0x6007d000` is the separate FlexSPI
+bootloader.
+
+`ghidra_load.py` is a Ghidra (Jython) script: unpack with
+`rbin.py unpack UpdateImage.rbin regions/`, make a new `ARM:LE:32:Cortex`
+program, and run it to build all three regions as blocks at their load
+addresses (so cross-region vectors resolve) and mark the app reset vector as an
+entry point.
+
 ## Testing
 
 `test_rbin.py` runs the `.rbin` round-trip and patch checks. Point it at a real
