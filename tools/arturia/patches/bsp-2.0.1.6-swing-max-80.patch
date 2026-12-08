@@ -1,0 +1,17 @@
+# BeatStep Pro firmware 2.0.1.6 only (whole-image sum 0x5FD7). Raise the swing
+# ceiling from 75% to 80%. Every site that clamps swing to 75 (0x4b) gets 80 (0x50);
+# the lower clamp of 50 is untouched. One byte (the imm8) per instruction.
+# Needs the whole-image sum fixed: arturia_led.py --repack ... --fix-image-sum.
+# Status: unproven on hardware. See arturia-beatstep-pro-internals.md, "Candidate patches".
+#
+# ClampSwing(v) = min(max(v,50),75) at 0x0802F0AE, used by the SysEx/MCC set path
+0x0802F0B8 4b29 5029   # cmp r1, #0x4b  ->  cmp r1, #0x50
+0x0802F0BC 4b20 5020   # movs r0, #0x4b ->  movs r0, #0x50
+# GetEffectiveSwing (project + current-track - 50, capped at 75) at 0x08012654
+0x08012688 4b2b 502b   # cmp r3, #0x4b   (sequencer 2 / drum path)
+0x08012690 4b20 5020   # movs r0, #0x4b
+0x080126B2 4b2b 502b   # cmp r3, #0x4b   (per-track path)
+0x080126BA 4b20 5020   # movs r0, #0x4b
+# project-parameter apply (tempo 30-300 check, then swing 50-75) in 0x0800DA50
+0x0800DB4C 4b28 5028   # cmp r0, #0x4b
+0x0800DB50 4b20 5020   # movs r0, #0x4b

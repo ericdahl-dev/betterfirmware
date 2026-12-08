@@ -1,0 +1,10 @@
+# BeatStep Pro firmware 2.0.1.6 only (whole-image sum 0x5FD7). No behavior change:
+# writes the ASCII marker "BF01" into erased padding (0xFF) in the last flash page
+# the updater programs (page 0x3A8, 0x0803A800-0x0803AFFF), just before the image sum.
+# Nothing in the firmware reads this address. Purpose: prove the
+# patch -> repack -> --fix-image-sum -> MCC update chain end to end on hardware
+# with the smallest possible risk, before any code patch.
+# It must be in that page: arturia_led.py --repack refuses non-FF bytes in pages
+# the stock file never programs (0x08031800-0x0803A7FF are page-select only).
+# Needs the whole-image sum fixed: arturia_led.py --repack ... --fix-image-sum.
+0x0803AFF0 ffffffff 42463031
