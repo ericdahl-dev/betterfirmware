@@ -84,10 +84,22 @@ Two blockers stand between here and *custom* firmware:
    not live in flash, but that is unproven. Resolve this before writing anything
    custom - ideally on a sacrificial unit.
 
+## Tools
+
+[`tools/mpx8/mpx8.py`](../../tools/mpx8/mpx8.py) verifies the container/checksum
+and extracts the flash payload and the factory sample bank (31 WAVs). It needs
+only the Python standard library.
+
 ## Provenance
 
-Firmware obtained and analyzed by a separate session on a Mac (files:
-`MPX8_UPD.DAT` and the original `mpx8_fw_v1.0.01.zip` under `~/Downloads/`; a WAV
-extractor and 30 extracted factory samples were produced there). No official
-download URL captured; it was distributed via Akai support. The checksum and
-container layout above were verified against the actual file.
+- **Official download:**
+  `https://cdn.inmusicbrands.com/akai/attachments/mpx8/mpx8_fw_v1.0.01.zip`
+  (the archive is labeled v1.0.01 but its `MPX8_UPD.DAT` is firmware **V1.1.01**,
+  dated `20130613`, 1,050,297 bytes).
+- Sample-bank format and the WAV extractor were reverse-engineered by a separate
+  session. The **container layout and byte-sum checksum (`0x0548FA63`) were
+  independently re-verified here** against the official download: the computed
+  payload byte-sum matches the stored checksum exactly, and `mpx8.py samples`
+  reproduces the 30 factory samples (+ full bank).
+- No vendor firmware binary is committed; the tools operate on the file you
+  download.

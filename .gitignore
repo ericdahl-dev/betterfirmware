@@ -26,3 +26,7 @@ fw/
 # Python
 __pycache__/
 *.pyc
+
+# Akai MPX8 vendor firmware / updater (never commit)
+*.DAT
+MPX8*/
