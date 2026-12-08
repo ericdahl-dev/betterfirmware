@@ -16,3 +16,13 @@ firmware-dumps/
 *.zip
 *.exe
 *.app/
+
+# APC64 vendor firmware / installers (never commit)
+*.rbin
+*.dmg
+*.hfs
+fw/
+
+# Python
+__pycache__/
+*.pyc
