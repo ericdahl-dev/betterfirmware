@@ -137,6 +137,15 @@ program, and run it to build all three regions as blocks at their load
 addresses (so cross-region vectors resolve) and mark the app reset vector as an
 entry point.
 
+`wordscan.py` and `perimap.py` inventory the peripheral base addresses the
+image references, which fingerprints the chip (i.MX RT1062) and the subsystems
+(SPI TFT LCD, ADC faders, FlexPWM CV outputs, etc.):
+
+```
+python3 wordscan.py regions/block0/*.bin regions/block1/*.bin   # robust word scan
+python3 perimap.py  regions/block1/region1_0x6009e4a0.bin 0x6009e4a0   # disasm-based
+```
+
 ## Testing
 
 `test_rbin.py` runs the `.rbin` round-trip and patch checks. Point it at a real
