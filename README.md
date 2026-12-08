@@ -95,3 +95,8 @@ updater, `MPX8_UPD.DAT` from Akai's MPX8 update zip).
 
 - `betterfirmware.com` (primary)
 - `betterfirmware.dev`
+
+## License
+
+[MIT](LICENSE). This covers the code and docs in this repo, not any vendor
+firmware you run the tools on.
