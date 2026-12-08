@@ -30,6 +30,7 @@ actual firmware or editor binaries), not just from spec sheets. See
 | [Boss Katana MkII / Gen 3](devices/boss-katana.md) | **MkII: plausible, unproven**; Gen 3: No | MkII image is a 4 MiB flash dump: two LZSS-compressed ARMv7-M images, each guarded only by a 32-bit byte-sum (verified), no encryption. Nobody has patched it and recovery is unknown. Gen 3 payloads are encrypted (entropy 7.995). | Today: SysEx protocol (28 "sneaky amps", hidden params, external presets). Research: Ghidra on the decompressed MkII app, decode the boot check, prove a byte-exact repack, then test on a sacrificial amp. |
 | [Teenage Engineering OP-1 / OP-1 Field / OP-Z](devices/te-op1.md) | **Yes** (OP-1, Field); OP-Z decrypted only | OP-1 `.op1` = CRC-32 + LZMA + tar of plaintext Blackfin BF524 images, unsigned (verified). Field `.tfw` is encrypted, but the plaintext `os.ldr` on disk plus the boot loader's dev-mode write accept a patched OS. | Write plugins/packs for op1r / hundekraft (OP-1) and open-field (Field); an OP-Z loader is the open gap. |
 | [Korg logue SDK platform](devices/korg-logue.md) (prologue, minilogue xd, NTS-1, NTS-1 mkII, NTS-3, drumlogue, microKORG2) | No (OS); Yes (units) | Core firmware is closed, but an official BSD-3 SDK loads user oscillators, synths and effects into separate slots; browser simulator for NTS-1 mkII and NTS-3 | Write units for the thin newer catalogs (NTS-3 effects, NTS-1 mkII, microKORG2), e.g. ports of MIT-licensed Mutable Instruments DSP |
+| [Korg SQ-1](devices/korg-sq1.md) | No | Korg never published SQ-1 firmware; Fujitsu FM3 Cortex-M3 (teardown), reflash would need the case open and a flash read-out | **MIDI-to-CV output stage** for an external brain: two-voice USB MIDI to CV/Gate A/B (incl. Hz/V), while its own sequencer is stopped; hardware mods for transpose and reset |
 | [Synthstrom Deluge](devices/synthstrom-deluge.md) | **Yes** | Full application firmware is GPLv3 since June 2023; installs from the SD card; very active community line (v1.3.0, Nov 2026) | Contribute upstream to SynthstromAudible/DelugeFirmware: bug fixes, emulator/test harness, new DSP |
 | [Novation Launchpad Pro](devices/novation-launchpad-pro.md) (2015) / mk3 | **Yes** (2015) / No (mk3) | 2015 model has an official app framework (BSD-3, closed low-level library, unbrickable bootloader); mk3 has no open firmware | 2015: build on lpp-performance-cfw, merge sequencer forks and the fixed-lib patch. mk3: Programmer mode + host software |
 | [Mutable Instruments Eurorack](devices/mutable-instruments.md) | **Yes** | Full source (MIT for STM32 modules), flashed as a WAV via the audio bootloader, many alternate firmwares, DSP testable on desktop and in VCV Rack | Alternate firmware for uncovered modules (Elements, Beads), or join the active forks (lylepmills, yarns-loom) |
@@ -82,3 +83,9 @@ A wider pass added 18 device docs. What changed:
 - **Some are closed for real.** Current MPC/Force firmware is RSA-signed with a
   verified root file system, and Katana Gen 3 and OP-1 Field updates are
   encrypted.
+
+## Projects
+
+- [Push 2 standalone sequencer: options](push2-sequencer-options.md) - which existing
+  Push 2 projects to borrow from and which host hardware can drive the Push 2
+  display (December 2026).
