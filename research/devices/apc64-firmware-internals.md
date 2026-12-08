@@ -102,6 +102,50 @@ vtables/RTTI once Ghidra analyzes it):
 These are the highest-value patch/extension targets: the scale table and the
 step-sequencer page are exactly where "make it sequence the way we want" lives.
 
+## Scale system and sequencer internals (RE pass 3)
+
+The two concrete targets for a "make it sequence the way we want" patch are now
+located in the image. Reproduce the scale dump with `tools/apc64/scales.py`.
+
+### Scale table — found, mapped, patchable
+
+Scales are stored as **precomputed note-maps**: each is the ascending list of
+every allowed MIDI note `0..127` (Chromatic in C = all 128 bytes `00..7f`; a
+7-note scale ≈ 75 bytes; a pentatonic ≈ 54; whole-tone ≈ 64). An **index table**
+of `{ptr:u32, len:u32}` entries at VA `0x600e6504` points at each note-map; the
+note-map blob begins at VA `0x600e40e8`.
+
+The firmware precomputes **16 scale types × 12 root keys = 192 note-maps**. The
+16 types (all identified by `scales.py`):
+
+> Chromatic, Major, Minor (natural), Harmonic Minor, Melodic Minor, Dorian,
+> Phrygian, Lydian, Mixolydian, Locrian, Major Pentatonic, Minor Pentatonic,
+> Blues, Double Harmonic (Byzantine), Hungarian Minor, Whole Tone.
+
+**Patch cost:** changing an existing scale in place (same note count) is a
+byte edit of its note-map, then `rbin.py pack` (which recomputes the region
+CRC32). Adding a scale type, or changing a scale's length, means rebuilding the
+note-map blob, its 192 index entries, and the type count/name table — bigger,
+but still plain data with no crypto in the way. The only remaining gate is
+whether the device's secure boot accepts a modified image (hardware-only; see
+below).
+
+### Step sequencer — anchored for the full Ghidra pass
+
+The UI is C++ with recoverable RTTI. For the step sequencer:
+
+- Class `CPageStepSequencer` (base `CPage`), RTTI type-name at VA `0x600d9134`,
+  type_info at `0x600d914c`, **vtable at VA `0x600d9fcc`**. First virtual
+  methods: `0x600a7cab`, `0x600a87e5`, `0x600aa355`, `0x600aa385`, `0x600a61e1`,
+  `0x600b0175`.
+- Also `CPageStepSeqConfig` (type-name VA `0x600d9110`).
+
+The per-step data (note / velocity / probability / mutation / tie) is runtime
+RAM state, so its layout comes from the **constructor** — found by locating
+where the `0x600d9fcc` vtable value is stored into an object. That is a
+function-trace best done in Ghidra proper (load with `ghidra_load.py`, then
+start from the vtable). This pass gives the exact entry point for it.
+
 ## Integrity / security posture (so far)
 
 - Region integrity is **CRC32 only** (per-region, checked by the bootloader —
@@ -117,12 +161,16 @@ Done: platform id (RT1062), region map, vector table + reset entry, the
 peripheral map and app architecture above, the Ghidra project loader, and the
 `wordscan.py` / `perimap.py` scanners.
 
+Done (RE pass 3): the scale table (index at `0x600e6504`, 192 note-maps,
+16 types × 12 keys, all identified) and the `CPageStepSequencer` vtable anchor
+(`0x600d9fcc`).
+
 Next (full Ghidra pass, needs the tool installed):
-1. Load with `ghidra_load.py`, auto-analyze, recover the C++ vtables for the
-   `CPage*` classes, and apply the string-derived function names.
-2. Find the **scale table** data and the `CPageStepSequencer` step-data
-   structures — the direct targets for a "custom sequencer" patch (add scales,
-   change step count / behavior) without touching board bring-up.
+1. Load with `ghidra_load.py`, auto-analyze, recover the `CPage*` vtables, and
+   apply the string-derived function names.
+2. From the `0x600d9fcc` vtable, find the `CPageStepSequencer` constructor and
+   read the per-step data structure layout (note / velocity / probability /
+   mutation / tie) — the last piece for a custom-sequencer patch.
 3. Confirm the CV path: trace `CLOCK_ControlGate` and the `CV*` config into the
    FlexPWM4 writes to see the volt-per-octave mapping.
 4. Walk from `midiProcess` / SysEx parsing to the bootloader to confirm the a2
