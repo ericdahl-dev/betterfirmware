@@ -37,6 +37,10 @@ container parsing and checksum were independently re-verified here.
 
 Because integrity is only a byte-sum, you can patch the flash payload (e.g. swap
 the factory sample bank or edit strings), recompute the byte-sum, write it back
-into the header at offset `0xF4`, and re-flash from SD. Whether the device will
-*boot* a custom-code image is a separate question - the CPU instruction set is
-unidentified and brick-recovery is unconfirmed (see the research doc).
+into the header at offset `0xF4`, and re-flash from SD.
+
+Note this is a **data** patch, not a firmware patch: the image is a data ROM
+(samples, strings, fonts, parameter tables), not CPU code - the program runs
+from the A2 chip's internal ROM, which this file does not contain. So there is
+no custom-code path through the SD update, only data/resource mods. Brick
+recovery is still unconfirmed (see the research doc); test on a sacrificial unit.

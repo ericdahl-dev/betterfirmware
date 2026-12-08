@@ -17,7 +17,7 @@ actual firmware or editor binaries), not just from spec sheets. See
 | [Akai APC mini (mk1)](devices/akai-apc-mini.md) | No | Class-compliant USB-MIDI, no firmware to flash | External brain over **MIDI** |
 | [Akai MIDIMIX](devices/akai-midimix.md) | No | Class-compliant USB-MIDI, no firmware to flash | External brain over **MIDI** |
 | [Akai APC64](devices/akai-apc64.md) | **Likely** | Firmware analyzed: unencrypted, CRC-only, NXP i.MX RT. Reflashable unless the bootloader enforces secure boot | Reflash (best non-FM-1 candidate), or Custom Mode + **MIDI/CV** |
-| [Akai MPX8](devices/akai-mpx8.md) | **Likely** | Firmware analyzed: unencrypted, byte-sum checksum only, whole-flash image (Medeli OEM, external NOR). CPU ISA unknown + brick-recovery unconfirmed | Patch sample bank/strings now; custom firmware blocked on ISA ID |
+| [Akai MPX8](devices/akai-mpx8.md) | **Data only** | Update image analyzed: unencrypted, byte-sum checksum only, whole-flash (Medeli OEM, external NOR) - but it is a **data ROM** (samples, strings, fonts, tables), not CPU code. The program lives in the A2's internal ROM, not in this file | Swap the factory sample bank / edit strings, fix checksum, reflash; custom code firmware not possible via SD update |
 
 ## The pattern so far
 

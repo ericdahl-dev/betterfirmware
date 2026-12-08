@@ -2,10 +2,15 @@
 
 **Type:** 8-pad standalone SD-card WAV sample player (16-bit PCM, ~30 MB RAM
 pool, MIDI + USB-MIDI).
-**Reflash target:** **Likely** - firmware is unencrypted, whole-chip, and
-checksum-only. Two hardware unknowns gate custom firmware (see below).
+**Reflash target:** **Data only.** The update image is unencrypted, whole-chip,
+and checksum-only, so it reflashes cleanly - but it is a **DATA ROM**, not CPU
+code (see "What the image actually is" below). You can replace samples, strings,
+fonts, and parameter tables; you cannot change the program, because the program
+is not in this file.
 **Best path near-term:** patch the on-flash sample bank / strings (and fix the
-checksum); custom firmware is blocked on identifying the CPU.
+checksum). Custom *code* firmware is not possible from this update path - the
+executable lives in the A2 chip's internal ROM, which this download does not
+contain.
 
 > This is a **Medeli** OEM design, not an inMusic in-house board (unlike the
 > APC64). The firmware header names `Medeli Electronics Co., Ltd` and a Medeli
@@ -36,10 +41,40 @@ checksum); custom firmware is blocked on identifying the CPU.
 
 - External **8 Mbit NOR flash** (bottom-boot) holds this image.
 - The sound/MCU is Medeli's **"A2"** chip. The factory-test menu lists `A2 ROM`
-  and `DATA ROM` separately, so the A2 likely has an **internal boot ROM** that
-  is *not* in this file.
-- **CPU instruction set: unidentified.** The image start is zeros and does not
-  disassemble as ARM; other architectures remain untried.
+  and `DATA ROM` as **two separate memories** (`1.VERSION / 2.A2 ROM /
+  3.DATA ROM / ... 7.Auto Test`, strings at `0x3B70C`). `A2 ROM` is the A2's
+  internal program ROM; `DATA ROM` is this external NOR flash. The device tests
+  them independently, which is the clearest sign the CPU code is internal.
+- **The executable firmware is not in this image.** See below - the external
+  flash holds data, not code.
+
+## What the image actually is (DATA ROM)
+
+The external flash is a **data ROM**: sample bank, UI strings, fonts, and
+parameter tables. It contains no CPU program. Evidence:
+
+- **No code signature anywhere.** An 8 KB-window profile of the whole payload
+  shows entropy never above ~6.3 outside the text/font blobs (and those peak at
+  ~7.1 only because they are 50% printable ASCII). Compiled code has a
+  distinct middle-entropy, low-ASCII, densely-packed signature; nothing in the
+  image has it. Roughly **256 KB is zero-filled** (`0x08000`-`0x20000` and
+  `0x48000`-`0x70000`) - headroom, not program.
+- **Nothing disassembles as code.** Earlier passes ruled out ARM and every
+  Capstone-supported architecture. This pass went further and tested the
+  Sunplus / GeneralPlus **u'nSP** 16-bit ISA (the common core in budget
+  Chinese audio SoCs, and a plausible fit for a Medeli sound chip) with a
+  faithful port of Segher Boessenkool's canonical u'nSP disassembler. Every
+  candidate region (`0x20800`, `0x22000`, `0x28000`) decodes as noise: no
+  function prologues (`push ... to [sp]`), no call/return structure, high
+  invalid-instruction rates, and obvious repeating fixed-stride records - i.e.
+  **data tables**, not instructions.
+- **The region map is all data.** `0x20000`-`0x38000` is fixed-size parameter
+  records (0x80-byte stride); `0x38000`-`0x48000` is strings and fonts;
+  `0x70000`-`0xFFFFF` is the PCM sample bank.
+
+So the earlier open question "which CPU ISA?" is moot for this file: there is
+no code in it to disassemble. The A2's program is in internal mask/boot ROM
+(`A2 ROM`), which the SD update does not touch and cannot dump.
 
 ## Flash map (payload offsets)
 
@@ -70,19 +105,31 @@ checksum); custom firmware is blocked on identifying the CPU.
 
 On format alone the MPX8 is an **easy reflash target**: no signature, no
 encryption, only a byte-sum checksum, the image covers the whole flash, and the
-`1MB.ini` script drives the update step by step. Low-risk mods are possible
+`1MB.ini` script drives the update step by step. Low-risk data mods are possible
 today - patch strings or swap the factory sample bank, then fix the checksum and
 re-flash from SD.
 
-Two blockers stand between here and *custom* firmware:
+But this is a **data-ROM reflash, not a firmware reflash.** The image holds no
+CPU program (see "What the image actually is"), so there is nothing to patch at
+the code level and no custom code to write into it. The practical ceiling is:
 
-1. **The CPU instruction set is unknown.** Nobody has disassembled the code yet
-   (not ARM). Identifying the A2's core is prerequisite to any code changes.
-2. **Brick recovery is unconfirmed.** It is not known whether the SD updater
-   runs from the A2's boot ROM (recoverable) or from flash (a bad flash would be
-   fatal). The `1MB.ini` reserves no sector, which *suggests* the updater does
-   not live in flash, but that is unproven. Resolve this before writing anything
-   custom - ideally on a sacrificial unit.
+- **Replace the factory sample bank** with your own 16-bit mono PCM, keeping the
+  pointer/record layout, then fix the byte-sum. This is the real win here.
+- **Edit UI strings and the factory-test menu text.**
+- **Tweak parameter tables** in `0x20000`-`0x38000` (meanings mostly undecoded;
+  change blind at your own risk).
+
+One hardware unknown still gates even data mods:
+
+- **Brick recovery is unconfirmed.** It is not known whether the SD updater runs
+  from the A2's internal ROM (recoverable) or depends on this flash (a bad write
+  could be fatal). The `1MB.ini` reserves no sector, and the A2 clearly boots
+  its own internal `A2 ROM`, which *suggests* the updater survives a bad data
+  flash - but that is unproven. Confirm on a sacrificial unit before relying on
+  it.
+
+Custom *code* firmware would require dumping and patching the A2's internal
+ROM, which is out of reach through the SD update path entirely.
 
 ## Tools
 
