@@ -146,6 +146,19 @@ python3 wordscan.py regions/block0/*.bin regions/block1/*.bin   # robust word sc
 python3 perimap.py  regions/block1/region1_0x6009e4a0.bin 0x6009e4a0   # disasm-based
 ```
 
+`scales.py` auto-locates and dumps the firmware's scale table — 192 precomputed
+note-maps (16 scale types × 12 root keys). Point it at the `.rbin`:
+
+```
+python3 scales.py UpdateImage.rbin          # list all scales + keys
+python3 scales.py UpdateImage.rbin --raw    # also print each note-map's bytes
+```
+
+To patch a scale, edit its note-map bytes (keep the same length) and
+`rbin.py pack` — the region CRC32 is recomputed so the device's integrity check
+still passes. (Whether the device's secure boot accepts a modified image is a
+separate, hardware-only question.)
+
 ## Testing
 
 `test_rbin.py` runs the `.rbin` round-trip and patch checks. Point it at a real
