@@ -11,7 +11,7 @@ data = open(path, "rb").read()
 md = Cs(CS_ARCH_ARM, CS_MODE_THUMB)
 md.detail = True
 
-# Known i.MX RT1xxx peripheral bases (labelled ranges). base -> name
+# Known i.MX RT1xxx peripheral bases (labeled ranges). base -> name
 KNOWN = {
     0x400FC000: "CCM", 0x400D8000: "CCM_ANALOG/PMU", 0x401F8000: "IOMUXC",
     0x400A8000: "USB_ANALOG",
