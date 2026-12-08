@@ -47,3 +47,36 @@ A patched image is untested on hardware. Read the "safe first experiment"
 section of the BeatStep Pro write-up first. The stock bootloader survives a bad
 application flash, but the STM32F103 has no USB DFU in ROM, so the last resort
 is opening the case for SWD.
+
+## Firmware analysis tools (BeatStep Pro internals)
+
+Used for the [internals write-up](../../research/devices/arturia-beatstep-pro-internals.md).
+These need `capstone` (`thumbre.py`, `patchcheck.py`); the rest are standard library.
+
+- `thumbre.py IMAGE.bin funcs|xref|calls|strings` - recursive-descent Thumb-2
+  disassembly from the vector table, function recovery, constant cross-references,
+  call graph and string references.
+- `armscatter.py IMAGE.bin` - decodes the ARM Compiler scatter-load table and
+  unpacks the compressed RAM init data.
+- `funcdiff.py OLD.bin NEW.bin` - matches functions between two versions: same,
+  changed, new, removed.
+- `patchcheck.py IMAGE.bin PATCH.patch [--out PATCHED.bin]` - checks a patch's old
+  bytes, shows the instructions before and after, and prints the image sum it
+  needs. `--out` writes a patched image with the sum fixed; keep it outside the
+  repository.
+
+## Patch descriptions (`patches/`)
+
+Each file is a few bytes for BeatStep Pro **2.0.1.6** only, one edit per line as
+`ADDRESS OLD-HEX NEW-HEX` (the same format DeckBridge uses for the LC6000). They
+hold no vendor image. **None has been tried on hardware.**
+
+| Patch | Change |
+|---|---|
+| `bsp-2.0.1.6-toolchain-probe.patch` | Writes "BF01" into erased padding. No behavior change; proves the bootloader accepts a modified image. Try this first. |
+| `bsp-2.0.1.6-swing-max-80.patch` | Swing limit 75% to 80% (8 one-byte edits). The front-panel knob may still stop at 75. |
+| `bsp-2.0.1.6-tempo-max-320.patch` | Tempo limit 300 to 320 BPM (5 instruction edits). |
+
+To build a file to flash: `patchcheck.py IMAGE.bin PATCH --out PATCHED.bin`, then
+`arturia_led.py STOCK.led --repack PATCHED.bin --write NEW.led`, all outside the
+repository.

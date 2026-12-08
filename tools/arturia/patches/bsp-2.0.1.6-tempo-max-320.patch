@@ -1,0 +1,12 @@
+# BeatStep Pro firmware 2.0.1.6 only (whole-image sum 0x5FD7). Raise the internal
+# tempo ceiling from 300.00 to 320.00 BPM. Tempo is held as BPM x 100 in a u16
+# (0x200000EE); 30000 (0x7530) becomes 32000 (0x7D00), which stays below 32768 in
+# case any reader treats it as signed. MOVW imm16 re-encoded; register unchanged.
+# Do NOT touch 0x0800983A: that 0x7530 is a 30000-tick timeout, not a tempo.
+# Needs the whole-image sum fixed: arturia_led.py --repack ... --fix-image-sum.
+# Status: unproven on hardware.
+0x0800B0FC 47f23051 47f60051   # main(): project tempo validity check (else 120.00)
+0x0800DB0E 47f23051 47f60051   # project-parameter apply: same check
+0x08010CB2 47f23050 47f60050   # tap tempo / measured tempo clamp (movw r0)
+0x08025AF0 47f23052 47f60052   # external-clock tempo estimate clamp (movw r2)
+0x0802C048 47f23051 47f60051   # front-panel tempo encoder: stop incrementing at max

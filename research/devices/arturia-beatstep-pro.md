@@ -107,13 +107,19 @@ file (for example a device-unique value), and whether STM32 read-out protection
     `tools/arturia/stm32_periph_scan.py`): RCC `0x40021000` (x15), FLASH `0x40022000`
     (x8), GPIOA-E `0x40010800`-`0x40011800`, AFIO, EXTI, **USB FS device
     `0x40005C00` + PMA `0x40006000`**, ADC1, TIM1-4/6/7, SPI2/3, USART1,
-    **UART5** (x17), **DAC** `0x40007400`, DMA1/2. UART5, DAC, SPI3, TIM6/7,
-    DMA2 and GPIOE exist only on high-density (or larger) F103 parts, and
+    **DAC** `0x40007400`, DMA1/2. DAC, SPI3, TIM6/7, DMA2 and GPIOE exist only
+    on high-density (or larger) F103 parts, and
     the app slot reaching 0x0803B000 needs at least 256 KB of flash.
   - Exact part number unverified until someone reads the chip marking.
-- **Toolchain:** IAR Embedded Workbench is likely (IAR DLIB runtime strings
-  `SIGPVFN: Pure virtual fn called`, `SIGRTMEM: Out of heap memory` at
-  0x080035B4). That also means C++ with virtual methods.
+- **Toolchain:** ARM Compiler 5 (Keil). The startup is armcc's `__main` /
+  `__scatterload` / `__decompress1`, and the `SIGPVFN: Pure virtual fn called`
+  and `SIGRTMEM: Out of heap memory` strings at 0x080035B4 come from the ARM C
+  library. An earlier draft of this page said IAR; the
+  [internals write-up](arturia-beatstep-pro-internals.md) corrects it. C++ with
+  virtual methods.
+- An earlier draft also listed **UART5** (x17). That was a false positive: the
+  `0x40005000` literals are the USB library's endpoint registers. USART1 (DIN
+  MIDI) is the only UART in use.
 - **USB strings** (UTF-16 descriptors at 0x080305B2): `Arturia`,
   `Arturia BeatStep Pro`, `Arturia BeatStepPro`, `BeatStepPro OutEditor`.
   Very few other strings: the UI is LEDs and a 3-digit display, so there is
